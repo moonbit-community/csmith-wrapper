@@ -121,7 +121,7 @@ async fn run() -> Unit {
 }
 
 ///|
-async fn main {
+fn main {
   run() catch {
     err => {
       @stdio.stderr.write("\{err}\n")
