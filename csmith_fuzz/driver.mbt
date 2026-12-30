@@ -90,7 +90,7 @@ pub async fn run_batch(
       err =>
         if config.continue_on_error {
           let summary = "wrapper error seed=\{seed} case=\{tag} error=\{err}"
-          @stdio.stderr.write(
+          @stdio.stderr.text.write(
             "csmith \{tag} seed=\{seed} error=\{err}; continuing\n",
           )
           failures.push(summary)

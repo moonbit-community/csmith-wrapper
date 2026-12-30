@@ -30,7 +30,7 @@ fn Config::generate_command(
 
 ///|
 async fn CaseContext::log(self : CaseContext, stage : String) -> Unit {
-  @stdio.stdout.write("csmith \{self.tag} seed=\{self.seed} \{stage}\n")
+  @stdio.stdout.text.write("csmith \{self.tag} seed=\{self.seed} \{stage}\n")
 }
 
 ///|
@@ -47,11 +47,7 @@ async fn CaseContext::generate(self : CaseContext) -> Unit {
   let source_path = self.path("source", ".c")
   let compat_path = self.path("compat", ".h")
   let generate_dir = self.path("generate", ".d")
-  @fs.write_file(
-    compat_path,
-    compat_header_source(),
-    create_mode=CreateOrTruncate,
-  )
+  @fs.write_text(compat_path, compat_header_source())
   ensure_dir(generate_dir)
   self.log("generate")
   run_command_checked_timed(
