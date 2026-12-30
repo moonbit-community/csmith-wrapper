@@ -124,7 +124,7 @@ async fn run() -> Unit {
 fn main {
   run() catch {
     err => {
-      @stdio.stderr.write("\{err}\n")
+      @stdio.stderr.text.write("\{err}\n")
       @sys.exit(1)
     }
   }

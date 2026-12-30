@@ -17,11 +17,7 @@ async fn[T : ToJson + FromJson] write_json_file(
   path : String,
   value : T,
 ) -> Unit {
-  @fs.write_file(
-    path,
-    stringify_report(value) + "\n",
-    create_mode=CreateOrTruncate,
-  )
+  @fs.write_text(path, stringify_report(value) + "\n")
 }
 
 ///|
@@ -54,8 +50,8 @@ async fn run_command_with_timeout(
   match
     @async.with_timeout_opt(timeout_seconds * 1000, () => {
       match cwd {
-        Some(dir) => @process.run(cmd.program, cmd.args, cwd=dir)
-        None => @process.run(cmd.program, cmd.args)
+        Some(dir) => @process.run(cmd.program, cmd.args, cwd=dir).exit_code
+        None => @process.run(cmd.program, cmd.args).exit_code
       }
     }) {
     Some(rc) => rc
@@ -73,12 +69,28 @@ async fn run_command_capture(
     @async.with_timeout_opt(timeout_seconds * 1000, () => {
       match cwd {
         Some(dir) =>
-          @process.collect_output_merged(cmd.program, cmd.args, cwd=dir)
-        None => @process.collect_output_merged(cmd.program, cmd.args)
+          @process.run(
+            cmd.program,
+            cmd.args,
+            cwd=dir,
+            stdout=Collect,
+            stderr=DuplicateStdout,
+          )
+        None =>
+          @process.run(
+            cmd.program,
+            cmd.args,
+            stdout=Collect,
+            stderr=DuplicateStdout,
+          )
       }
     }) {
-    Some((rc, data)) =>
-      { code: rc, timed_out: timed_out(rc), output: data.text(), }
+    Some(res) =>
+      {
+        code: res.exit_code,
+        timed_out: timed_out(res.exit_code),
+        output: res.stdout_text(),
+      }
     None =>
       {
         code: 124,

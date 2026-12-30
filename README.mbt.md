@@ -50,7 +50,7 @@ gcc=gcc-15
 ```
 
 The command portion is split into `program + argv` and passed directly to
-`moonbitlang/async/process`; it is not executed through a shell. The split is
+`moonbitlang/core/async/process`; it is not executed through a shell. The split is
 plain whitespace splitting, so keep command specs simple and use a wrapper
 script if a command needs shell-only features such as pipes, redirection,
 command substitution, glob expansion, or inline environment-variable expansion.

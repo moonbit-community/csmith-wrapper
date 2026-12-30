@@ -1,16 +1,19 @@
 ///|
+#derive(ToJson, FromJson)
 priv struct CsmithReport {
   command : CommandLine
   flags : Array[String]
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct TimeoutReport {
   compile_seconds : Int32
   run_seconds : Int32
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct ManifestReport[D] {
   tag : String
   seed : Int32
@@ -24,18 +27,20 @@ priv struct ManifestReport[D] {
   counterexample_dir : String?
   continue_on_error : Bool
   details : D
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct RunReport {
   name : String
   slug : String
   preprocessed_path : String
   result : CommandResult
   checksum : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct FailureReport {
   name : String
   slug : String
@@ -45,51 +50,58 @@ priv struct FailureReport {
   has_preprocessed_path : Bool
   preprocessed_path : String
   result : CommandResult
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct AbnormalReport[D] {
   stage : String
   compiler : String
   counterexample_path : String?
   details : D
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct ReferenceFailureDetails {
   discarded : Bool
   reason : String
   failure : FailureReport
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct ReferenceTimeoutDetails {
   discarded : Bool
   reason : String
   reference : RunReport
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct CandidateFailureDetails {
   reference : RunReport
   compiler_failure : FailureReport
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct CandidateRunDetails {
   reference : RunReport
   compiler : RunReport
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct AbnormalCaseSummary {
   summary : String
-} derive(ToJson, FromJson)
+}
 
 ///|
+#derive(ToJson, FromJson)
 priv struct AbnormalCasesReport {
   abnormal_cases : Array[AbnormalCaseSummary]
-} derive(ToJson, FromJson)
+}
 
 ///|
 fn CompilerRun::report(self : CompilerRun) -> RunReport {
@@ -138,15 +150,13 @@ async fn[D : ToJson + FromJson] CaseContext::write_common_record(
 ) -> Unit {
   ensure_dir(self.record_dir)
   let source_path = self.path("source", ".c")
-  @fs.write_file(
+  @fs.write_text(
     @path.Path::join(self.record_dir, "source.c").to_string(),
-    @fs.read_file(source_path).text(),
-    create_mode=CreateOrTruncate,
+    @fs.read_text(source_path),
   )
-  @fs.write_file(
+  @fs.write_text(
     @path.Path::join(self.record_dir, "compat.h").to_string(),
     compat_header_source(),
-    create_mode=CreateOrTruncate,
   )
   let manifest = ManifestReport::{
     tag: self.tag,
@@ -178,10 +188,9 @@ async fn CaseContext::copy_text_to_record(
   name : String,
 ) -> Unit {
   if @fs.exists(source) {
-    @fs.write_file(
+    @fs.write_text(
       @path.Path::join(self.record_dir, name).to_string(),
-      @fs.read_file(source).text(),
-      create_mode=CreateOrTruncate,
+      @fs.read_text(source),
     )
   }
 }
@@ -192,10 +201,9 @@ async fn CaseContext::record_run_artifact(
   run : CompilerRun,
 ) -> Unit {
   self.copy_text_to_record(run.preprocessed_path, "\{run.slug}_preprocessed.i")
-  @fs.write_file(
+  @fs.write_text(
     @path.Path::join(self.record_dir, "\{run.slug}.out").to_string(),
     run.result.output,
-    create_mode=CreateOrTruncate,
   )
 }
 
@@ -227,11 +235,7 @@ async fn[D : ToJson + FromJson] CaseContext::record_abnormal(
         dir,
         "csmith_seed_\{self.seed}_\{stage_slug}.c",
       ).to_string()
-      @fs.write_file(
-        path,
-        @fs.read_file(bug_source_path).text(),
-        create_mode=CreateOrTruncate,
-      )
+      @fs.write_text(path, @fs.read_text(bug_source_path))
       self.log("saved \{path}")
       Some(path)
     }
